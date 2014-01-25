@@ -3,7 +3,7 @@
 
 Name:		grilo-plugins
 Version:	0.2.6
-Release:	1%{?dist}
+Release:	4%{?dist}
 Summary:	Plugins for the Grilo framework
 
 Group:		Applications/Multimedia
@@ -22,6 +22,7 @@ BuildRequires:	tracker-devel >= 0.9.0
 BuildRequires:	libquvi-devel
 BuildRequires:	libdmapsharing-devel
 BuildRequires:	json-glib-devel
+BuildRequires:	libgcrypt-devel
 
 Requires:	grilo >= 0.2.4
 Requires:	gupnp >= 0.13.0
@@ -104,6 +105,16 @@ rm -f $RPM_BUILD_ROOT%{_bindir}/*
 %{_datadir}/gnome/help/grilo-plugins/C/legal.xml
 
 %changelog
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 0.2.6-4
+- Mass rebuild 2014-01-24
+
+* Mon Jan 06 2014 Bastien Nocera <bnocera@redhat.com> 0.2.6-3
+- Add gcrypt BR for autoconf macros
+Resolves: #1048862
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 0.2.6-2
+- Mass rebuild 2013-12-27
+
 * Mon Apr 29 2013 Bastien Nocera <bnocera@redhat.com> 0.2.6-1
 - Remove gmime BR
 
