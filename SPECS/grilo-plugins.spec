@@ -1,22 +1,24 @@
 # first two digits of version
 %define release_version %(echo %{version} | awk -F. '{print $1"."$2}')
 
-%global grilo_version 0.2.11
+%global grilo_version 0.3.1
+%global goa_version 3.17.91
 
 Name:		grilo-plugins
-Version:	0.2.14
-Release:	8%{?dist}
+Version:	0.3.4
+Release:	1%{?dist}
 Summary:	Plugins for the Grilo framework
 
-Group:		Applications/Multimedia
 License:	LGPLv2+
-Url:		https://live.gnome.org/Grilo
-Source0:	http://ftp.gnome.org/pub/GNOME/sources/grilo-plugins/%{release_version}/grilo-plugins-%{version}.tar.xz
+URL:		https://wiki.gnome.org/Projects/Grilo
+Source0:	https://download.gnome.org/sources/grilo-plugins/%{release_version}/grilo-plugins-%{version}.tar.xz
 
 BuildRequires:	avahi-gobject-devel
 BuildRequires:	grilo-devel >= %{grilo_version}
 BuildRequires:	glib2-devel
 BuildRequires:	gom-devel
+BuildRequires:	gnome-online-accounts-devel >= %{goa_version}
+BuildRequires:	gperf
 BuildRequires:	libgcrypt-devel
 BuildRequires:	libxml2-devel
 BuildRequires:	intltool
@@ -32,18 +34,15 @@ BuildRequires:	sqlite-devel
 BuildRequires:	libgdata-devel
 BuildRequires:	totem-pl-parser-devel
 BuildRequires:	tracker-devel
+%if 0%{?fedora}
+BuildRequires:	gmime-devel
+%endif
 BuildRequires:	libdmapsharing-devel
 BuildRequires:	json-glib-devel
 
-Requires:	grilo >= %{grilo_version}
 Requires:	dleyna-server
-
-Patch0:		grilo-plugins-0.2.14-bug-fixes.patch
-BuildRequires: autoconf automake intltool libtool gnome-common yelp-tools
-Patch1:		0001-Use-copy-paste-instead-of-gmime.patch
-Patch2:		0001-Only-require-gom-0.2.1.patch
-Patch3:		0001-Port-back-to-libmediaart-1.0-API.patch
-Patch4:		0001-youtube-Fix-an-unpaired-unref-of-a-GCancellable-when.patch
+Requires:	gnome-online-accounts%{_isa} >= %{goa_version}
+Requires:	grilo%{_isa} >= %{grilo_version}
 
 %description
 Grilo is a framework that provides access to different sources of
@@ -72,20 +71,11 @@ This package contains plugins to get information from theses sources:
 
 %prep
 %setup -q
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
 
 %build
-autoreconf -i -f
-
 %configure				\
 	--disable-static		\
 	--disable-shoutcast		\
-	--enable-apple-trailers		\
-	--disable-bliptv		\
 	--enable-bookmarks		\
 	--enable-dleyna			\
 	--enable-dmap			\
@@ -93,26 +83,16 @@ autoreconf -i -f
 	--enable-flickr			\
 	--enable-freebox		\
 	--enable-gravatar		\
-	--enable-goa			\
 	--enable-jamendo		\
-	--enable-lastfm-albumart	\
-	--enable-localmetadata		\
 %if 0%{?fedora}
 	--enable-lua-factory		\
-%else
-	--disable-lua-factory		\
 %endif
 	--enable-metadata-store		\
-	--enable-magnatune		\
-	--enable-optical-media		\
-	--enable-opensubtitles		\
-	--enable-pocket			\
+%if 0%{?fedora}
 	--enable-podcasts		\
-	--enable-shoutcast		\
-	--enable-raitv			\
+%endif
 	--enable-tmdb			\
 	--enable-tracker		\
-	--enable-thetvdb		\
 	--enable-vimeo			\
 	--enable-youtube		\
 	--enable-tracker
@@ -124,7 +104,7 @@ make %{?_smp_mflags}
 
 
 %install
-make install DESTDIR=$RPM_BUILD_ROOT
+%make_install
 
 # Remove files that will not be packaged
 rm -f $RPM_BUILD_ROOT%{_libdir}/grilo-%{release_version}/*.la
@@ -133,15 +113,19 @@ rm -f $RPM_BUILD_ROOT%{_bindir}/*
 %find_lang grilo-plugins --with-gnome
 
 %files -f grilo-plugins.lang
-%doc AUTHORS COPYING NEWS README
+%license COPYING
+%doc AUTHORS NEWS README
 %doc %{_datadir}/help/C/examples/example-tmdb.c
 %if 0%{?fedora}
 %{_datadir}/grilo-plugins/
 %endif
 %{_libdir}/grilo-%{release_version}/*.so*
-%{_libdir}/grilo-%{release_version}/*.xml
 
 %changelog
+* Tue Feb 14 2017 Kalev Lember <klember@redhat.com> - 0.3.4-1
+- Update to 0.3.4
+- Resolves: #1386975
+
 * Mon Sep 07 2015 Bastien Nocera <bnocera@redhat.com> 0.2.14-8
 - Fix crash in YouTube plugin
 Resolves: #1258811
